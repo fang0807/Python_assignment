@@ -1,7 +1,8 @@
-# authentication.py
-# Mengaplikasikan: String Handling, if-elif-else, while loop, break/continue, Dictionaries, Lists, Functions
 
-# Andaian data simulasi (Dummy Data)
+# authentication.py
+# Applying: String Handling, if-elif-else, while loop, break/continue, Dictionaries, Lists, Functions
+
+# Simulated Data (Dummy Data)
 BLOCKED_IPS = ["10.0.0.99", "192.168.1.99"]
 
 USERS_DB = {
@@ -23,11 +24,11 @@ USERS_DB = {
     }
 }
 
-LOGIN_LOGS = []  # List untuk menyimpan rekod aktiviti log masuk
+LOGIN_LOGS = []  # List to store login activity records
 
 
 def log_login_event(username, ip_address, outcome):
-    """Merekodkan setiap percubaan log masuk ke dalam list."""
+    """Records every login attempt into the list."""
     LOGIN_LOGS.append({
         "username": username,
         "ip": ip_address,
@@ -36,58 +37,58 @@ def log_login_event(username, ip_address, outcome):
 
 
 def verify_ip(username, login_ip):
-    """Menyemak sama ada IP disekat atau tidak dikenali."""
+    """Checks whether the IP address is blocked or unrecognized."""
     if login_ip in BLOCKED_IPS:
-        print("[AMARAN] Alamat IP anda telah disekat oleh sistem.")
+        print("[WARNING] Your IP address has been blocked by the system.")
         log_login_event(username, login_ip, "Blocked IP")
         return False
 
     user_data = USERS_DB[username]
     if login_ip not in user_data["usual_ips"]:
-        print(f"[NOTIS KESELAMATAN] Log masuk daripada IP tidak dikenali ({login_ip}).")
-        confirm = input("Adakah ini anda? (yes/no): ").strip().lower()
+        print(f"[SECURITY NOTICE] Login attempt from an unrecognized IP address ({login_ip}).")
+        confirm = input("Is this you? (yes/no): ").strip().lower()
         if confirm != "yes":
             user_data["locked"] = True
-            print("[SEKATAN] Akaun dikunci selama 24 jam atas faktor keselamatan.")
+            print("[ACCOUNT LOCKED] Your account has been locked for 24 hours due to security reasons.")
             log_login_event(username, login_ip, "Locked - Unconfirmed IP")
             return False
         else:
-            # Tambah ke IP biasa jika disahkan
+            # Add to usual IP addresses if confirmed
             user_data["usual_ips"].append(login_ip)
     return True
 
 
 def login_user():
-    """Fungsi utama untuk proses log masuk pengguna dan pentadbir."""
-    print("\n=== SISTEM LOG MASUK SECUREPAY ===")
-    username = input("Masukkan Username: ").strip()
-    login_ip = input("Masukkan Simulasi IP Log Masuk (cth: 192.168.1.10): ").strip()
+    """Main function for the user and administrator login process."""
+    print("\n=== SECUREPAY LOGIN SYSTEM ===")
+    username = input("Enter Username: ").strip()
+    login_ip = input("Enter Simulated Login IP (e.g., 192.168.1.10): ").strip()
 
-    # Semak kewujudan akaun
+    # Check whether the account exists
     if username not in USERS_DB:
-        print("[RALAT] Username tidak dijumpai.")
+        print("[ERROR] Username not found.")
         log_login_event(username, login_ip, "Invalid Username")
         return None
 
     user_data = USERS_DB[username]
 
-    # Semak status akaun dikunci
+    # Check whether the account is locked or inactive
     if user_data["locked"] or user_data["status"] != "Active":
-        print("[SEKATAN] Akaun anda sedang dikunci selama 24 jam atau tidak aktif.")
+        print("[ACCOUNT LOCKED] Your account is locked for 24 hours or is inactive.")
         log_login_event(username, login_ip, "Account Locked")
         return None
 
-    # Semak keselamatan IP
+    # Perform IP security verification
     if not verify_ip(username, login_ip):
         return None
 
-    # Gelung while untuk had 3 kali percubaan PIN (Chapter 5)
+    # While loop to limit PIN attempts to 3 times (Chapter 5)
     while user_data["failed_attempts"] < 3:
-        pin_input = input("Masukkan PIN (4 digit): ").strip()
+        pin_input = input("Enter PIN (4 digits): ").strip()
 
         if pin_input == user_data["pin"]:
-            user_data["failed_attempts"] = 0  # Reset semula percubaan gagal
-            print(f"[BERJAYA] Selamat datang, {username}! (Peranan: {user_data['role'].upper()})")
+            user_data["failed_attempts"] = 0  # Reset failed attempts
+            print(f"[SUCCESS] Welcome, {username}! (Role: {user_data['role'].upper()})")
             log_login_event(username, login_ip, "Login Success")
             return {
                 "username": username,
@@ -96,12 +97,12 @@ def login_user():
             }
         else:
             user_data["failed_attempts"] += 1
-            baki = 3 - user_data["failed_attempts"]
-            print(f"[RALAT] PIN salah. Baki percubaan: {baki}")
+            remaining = 3 - user_data["failed_attempts"]
+            print(f"[ERROR] Incorrect PIN. Remaining attempts: {remaining}")
 
             if user_data["failed_attempts"] >= 3:
                 user_data["locked"] = True
-                print("[SEKATAN] 3 percubaan gagal. Akaun dikunci selama 24 jam.")
+                print("[ACCOUNT LOCKED] 3 failed attempts. Your account has been locked for 24 hours.")
                 log_login_event(username, login_ip, "Locked - 3 Failed Attempts")
                 break
 
