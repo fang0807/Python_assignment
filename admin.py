@@ -1,19 +1,13 @@
-
-# admin.py
-# Applying: for loops, Nested loops, Lists & Dictionaries Filtering, Functions
-
 from transaction import ACCOUNTS_DB, TRANSACTIONS_DB
 
 
 def calculate_dashboard_indicators():
-    """Calculates 5 main indicators as described in Section 7.4."""
     approved_count = 0
     rejected_count = 0
     flagged_count = 0
     pending_reviews = 0
-    fraud_accounts = set()  # Using Set (Chapter 6) to store unique accounts
-
-    # For loop to check each transaction (Chapter 5)
+    fraud_accounts = set()  
+    
     for txn in TRANSACTIONS_DB:
         if txn.status in ["Approved", "Completed"]:
             approved_count += 1
@@ -36,7 +30,6 @@ def calculate_dashboard_indicators():
 
 
 def display_admin_summary():
-    """Displays the dashboard indicator summary in the console."""
     indicators = calculate_dashboard_indicators()
     print("\n==========================================")
     print("          ADMIN DASHBOARD SUMMARY         ")
@@ -69,7 +62,6 @@ def review_flagged_transactions():
             txn.status = "Rejected"
             txn.review_result = "Fraud"
             txn.decision_reasons.append("Confirmed as Fraud by Administrator")
-            # Keep the sender on the watchlist
             ACCOUNTS_DB[txn.sender_id]["watchlisted"] = True
             print(f"[UPDATED] Transaction {txn.transaction_id} rejected as FRAUD.")
 
@@ -77,7 +69,6 @@ def review_flagged_transactions():
             txn.status = "Approved"
             txn.review_result = "Clear"
             txn.decision_reasons.append("Confirmed as Safe (Clear) by Administrator")
-            # Remove the sender from the watchlist
             ACCOUNTS_DB[txn.sender_id]["watchlisted"] = False
             print(f"[UPDATED] Transaction {txn.transaction_id} confirmed as CLEAR.")
 
